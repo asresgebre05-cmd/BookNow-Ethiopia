@@ -1,0 +1,33 @@
+
+name: Import BookNow Project
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract project ZIP
+        run: |
+          test -f BookNow_Ethiopia_Repo_Ready_Package.zip
+          mkdir -p /tmp/booknow
+          unzip -q BookNow_Ethiopia_Repo_Ready_Package.zip -d /tmp/booknow
+          cp -R /tmp/booknow/booknow-ethiopia/. .
+          rm -rf /tmp/booknow
+          rm -f BookNow_Ethiopia_Repo_Ready_Package.zip
+
+      - name: Commit extracted files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Extract BookNow Ethiopia project" || echo "No changes"
+          git push
